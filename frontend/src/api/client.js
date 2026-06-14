@@ -40,4 +40,16 @@ export const api = {
     request(`/bookings/${bookingId}/cancel`, {
       method: 'POST',
     }),
+  getPriceAdjustments: (status) =>
+    request(`/price-adjustments${status ? `?status=${status}` : ''}`),
+  createPriceAdjustment: (payload) =>
+    request('/price-adjustments', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  reviewPriceAdjustment: (adjId, action) =>
+    request(`/price-adjustments/${adjId}/review`, {
+      method: 'POST',
+      body: JSON.stringify({ action }),
+    }),
 }

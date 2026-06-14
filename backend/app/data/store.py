@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-from app.models.domain import Booking, Court, Member, TimeSlot
+from app.models.domain import Booking, Court, Member, PriceAdjustment, TimeSlot
 
 
 class InMemoryStore:
@@ -11,8 +11,10 @@ class InMemoryStore:
         self.members: dict[int, Member] = {}
         self.time_slots: dict[int, TimeSlot] = {}
         self.bookings: dict[int, Booking] = {}
+        self.price_adjustments: dict[int, PriceAdjustment] = {}
         self._next_slot_id = 1
         self._next_booking_id = 1
+        self._next_adjustment_id = 1
         self._seed()
 
     def next_booking_id(self) -> int:
@@ -24,6 +26,11 @@ class InMemoryStore:
         slot_id = self._next_slot_id
         self._next_slot_id += 1
         return slot_id
+
+    def next_adjustment_id(self) -> int:
+        adjustment_id = self._next_adjustment_id
+        self._next_adjustment_id += 1
+        return adjustment_id
 
     def _seed(self) -> None:
         self.courts = {

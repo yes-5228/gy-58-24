@@ -15,7 +15,6 @@ class TimeSlotCreate(BaseModel):
 
 
 class TimeSlotUpdate(BaseModel):
-    price: float | None = Field(default=None, gt=0)
     status: str | None = Field(default=None, pattern="^(available|blocked|booked)$")
 
 
@@ -23,3 +22,13 @@ class BookingCreate(BaseModel):
     slot_id: int
     member_id: int = 1
     contact_name: str = Field(min_length=1)
+
+
+class PriceAdjustmentCreate(BaseModel):
+    slot_id: int
+    proposed_price: float = Field(gt=0)
+    reason: str = Field(min_length=1)
+
+
+class PriceAdjustmentAction(BaseModel):
+    action: str = Field(pattern="^(approve|reject)$")

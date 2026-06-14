@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
-from app.models.domain import Court, TimeSlot
-from app.schemas import CourtCreate, TimeSlotCreate, TimeSlotUpdate
+from app.models.domain import Court, PriceAdjustment, TimeSlot
+from app.schemas import CourtCreate, PriceAdjustmentAction, PriceAdjustmentCreate, TimeSlotCreate, TimeSlotUpdate
 from app.services import courts as court_service
 
 router = APIRouter(tags=["courts"])
@@ -30,3 +30,18 @@ def create_time_slot(payload: TimeSlotCreate) -> TimeSlot:
 @router.patch("/time-slots/{slot_id}", response_model=TimeSlot)
 def update_time_slot(slot_id: int, payload: TimeSlotUpdate) -> TimeSlot:
     return court_service.update_time_slot(slot_id, payload)
+
+
+@router.get("/price-adjustments", response_model=list[PriceAdjustment])
+def list_price_adjustments(status: str | None = None) -> list[PriceAdjustment]:
+    return court_service.list_price_adjustments(status=status)
+
+
+@router.post("/price-adjustments", response_model=PriceAdjustment, status_code=201)
+def create_price_adjustment(payload: PriceAdjustmentCreate) -> PriceAdjustment:
+    return court_service.create_price_adjustment(payload)
+
+
+@router.post("/price-adjustments/{adj_id}/review", response_model=PriceAdjustment)
+def review_price_adjustment(adj_id: int, payload: PriceAdjustmentAction) -> PriceAdjustment:
+    return court_service.review_price_adjustment(adj_id, payload.action)

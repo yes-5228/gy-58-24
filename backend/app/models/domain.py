@@ -25,6 +25,17 @@ class TimeSlot(BaseModel):
     status: str = "available"
 
 
+class PriceAdjustment(BaseModel):
+    id: int
+    slot_id: int
+    original_price: float
+    proposed_price: float
+    reason: str
+    status: str = "pending"
+    created_at: str
+    reviewed_at: str = ""
+
+
 class Booking(BaseModel):
     id: int
     slot_id: int

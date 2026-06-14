@@ -5,6 +5,7 @@ import { BookingList } from '../components/BookingList.jsx'
 import { CourtSchedule } from '../components/CourtSchedule.jsx'
 import { DateTabs } from '../components/DateTabs.jsx'
 import { Header } from '../components/Header.jsx'
+import { PriceAdjustmentPanel } from '../components/PriceAdjustmentPanel.jsx'
 import { todayISO } from '../utils/date.js'
 
 export function Dashboard() {
@@ -17,6 +18,7 @@ export function Dashboard() {
   const [contactName, setContactName] = useState('')
   const [memberId, setMemberId] = useState('1')
   const [message, setMessage] = useState('')
+  const [priceAdjustSlot, setPriceAdjustSlot] = useState(null)
 
   async function loadBaseData() {
     const [courtData, memberData, bookingData] = await Promise.all([
@@ -110,6 +112,7 @@ export function Dashboard() {
           selectedSlotId={selectedSlot?.id}
           onSelectSlot={setSelectedSlot}
           onToggleBlock={handleToggleBlock}
+          onRequestPriceChange={setPriceAdjustSlot}
         />
         <div className="side-stack">
           <BookingForm
@@ -129,6 +132,12 @@ export function Dashboard() {
           />
         </div>
       </div>
+      <PriceAdjustmentPanel
+        slots={slots}
+        courtsById={courtsById}
+        preselectedSlot={priceAdjustSlot}
+        onReviewed={refresh}
+      />
     </main>
   )
 }

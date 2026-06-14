@@ -1,4 +1,4 @@
-import { Ban, Check, Clock, Lock } from 'lucide-react'
+import { Ban, Check, Clock, Lock, DollarSign } from 'lucide-react'
 
 const statusLabel = {
   available: '可预约',
@@ -12,7 +12,7 @@ const statusIcon = {
   blocked: Ban,
 }
 
-export function CourtSchedule({ courts, slots, selectedSlotId, onSelectSlot, onToggleBlock }) {
+export function CourtSchedule({ courts, slots, selectedSlotId, onSelectSlot, onToggleBlock, onRequestPriceChange }) {
   return (
     <section className="panel schedule-panel">
       <div className="section-title">
@@ -46,14 +46,27 @@ export function CourtSchedule({ courts, slots, selectedSlotId, onSelectSlot, onT
                       {slot.status === 'booked' ? (
                         <span className="slot-admin muted">已锁定</span>
                       ) : (
-                        <span
-                          className="slot-admin"
-                          onClick={(event) => {
-                            event.stopPropagation()
-                            onToggleBlock(slot)
-                          }}
-                        >
-                          {slot.status === 'blocked' ? '恢复' : '停用'}
+                        <span className="slot-admin-group">
+                          <span
+                            className="slot-admin"
+                            onClick={(event) => {
+                              event.stopPropagation()
+                              onToggleBlock(slot)
+                            }}
+                          >
+                            {slot.status === 'blocked' ? '恢复' : '停用'}
+                          </span>
+                          {slot.status === 'available' && onRequestPriceChange && (
+                            <span
+                              className="slot-admin price-link"
+                              onClick={(event) => {
+                                event.stopPropagation()
+                                onRequestPriceChange(slot)
+                              }}
+                            >
+                              <DollarSign size={12} />调价
+                            </span>
+                          )}
                         </span>
                       )}
                     </button>

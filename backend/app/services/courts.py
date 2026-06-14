@@ -1,8 +1,10 @@
+from datetime import datetime, timezone
+
 from fastapi import HTTPException
 
 from app.data.store import store
-from app.models.domain import Court, TimeSlot
-from app.schemas import CourtCreate, TimeSlotCreate, TimeSlotUpdate
+from app.models.domain import Court, PriceAdjustment, TimeSlot
+from app.schemas import CourtCreate, PriceAdjustmentCreate, TimeSlotCreate, TimeSlotUpdate
 
 
 def list_courts() -> list[Court]:
@@ -45,3 +47,50 @@ def update_time_slot(slot_id: int, payload: TimeSlotUpdate) -> TimeSlot:
     updated = slot.model_copy(update=update_data)
     store.time_slots[slot_id] = updated
     return updated
+
+
+def list_price_adjustments(status: str | None = None) -> list[PriceAdjustment]:
+    adjustments = list(store.price_adjustments.values())
+    if status:
+        adjustments = [adj for adj in adjustments if adj.status == status]
+    return sorted(adjustments, key=lambda adj: adj.id, reverse=True)
+
+
+def create_price_adjustment(payload: PriceAdjustmentCreate) -> PriceAdjustment:
+    slot = store.time_slots.get(payload.slot_id)
+    if not slot:
+        raise HTTPException(status_code=404, detail="时段不存在")
+    adj_id = store.next_adjustment_id()
+    now = datetime.now(timezone.utc).isoformat()
+    adjustment = PriceAdjustment(
+        id=adj_id,
+        slot_id=payload.slot_id,
+        original_price=slot.price,
+        proposed_price=payload.proposed_price,
+        reason=payload.reason,
+        status="pending",
+        created_at=now,
+    )
+    store.price_adjustments[adj_id] = adjustment
+    return adjustment
+
+
+def review_price_adjustment(adj_id: int, action: str) -> PriceAdjustment:
+    adjustment = store.price_adjustments.get(adj_id)
+    if not adjustment:
+        raise HTTPException(status_code=404, detail="调价申请不存在")
+    if adjustment.status != "pending":
+        raise HTTPException(status_code=409, detail="该申请已处理")
+    now = datetime.now(timezone.utc).isoformat()
+    if action == "approve":
+        slot = store.time_slots.get(adjustment.slot_id)
+        if not slot:
+            raise HTTPException(status_code=404, detail="对应时段不存在")
+        updated_slot = slot.model_copy(update={"price": adjustment.proposed_price})
+        store.time_slots[adjustment.slot_id] = updated_slot
+        new_status = "approved"
+    else:
+        new_status = "rejected"
+    updated_adj = adjustment.model_copy(update={"status": new_status, "reviewed_at": now})
+    store.price_adjustments[adj_id] = updated_adj
+    return updated_adj

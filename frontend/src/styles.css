@@ -377,6 +377,94 @@ select {
   background: #f8faf8;
 }
 
+.slot-admin-group {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.slot-admin.price-link {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  color: #cf7d2a;
+}
+
+.adjustment-panel {
+  margin-top: 20px;
+}
+
+.adjustment-filter {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px 12px;
+}
+
+.tabs-filter-btn {
+  min-width: 72px;
+  min-height: 34px;
+  border: 1px solid #d8e1dc;
+  border-radius: 6px;
+  color: #31433d;
+  background: #fff;
+  font-size: 13px;
+}
+
+.tabs-filter-btn.active {
+  border-color: #0f6f58;
+  color: #fff;
+  background: #0f6f58;
+}
+
+.adjustment-list {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  max-height: 420px;
+  overflow: auto;
+}
+
+.adjustment-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid #e1e9e4;
+}
+
+.adj-info {
+  display: grid;
+  gap: 4px;
+}
+
+.adj-prices {
+  color: #cf7d2a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.adj-reason {
+  color: #66746f;
+  font-size: 12px;
+}
+
+.adj-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.status-pill.approved {
+  color: #0f5d4b;
+  background: #dff6ed;
+}
+
+.status-pill.rejected {
+  color: #8a2222;
+  background: #fde8e8;
+}
+
 @media (max-width: 1040px) {
   .main-grid,
   .app-header {
